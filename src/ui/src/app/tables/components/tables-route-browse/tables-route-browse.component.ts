@@ -437,9 +437,11 @@ export class TablesRouteBrowseComponent implements OnInit {
     const types = collectColumns(preSort, this.rowData!, 'TYPE');
     const workbook = XLSX.utils.book_new();
     // Add all
+    let header = this.colDefs!.map((i) => i.field!);
     const worksheet = XLSX.utils.json_to_sheet(this.rowData!, {
-      header: this.colDefs!.map((i) => i.field!),
+      header,
     });
+    this.autoSizeColumn(worksheet, header, this.rowData!);
     XLSX.utils.book_append_sheet(workbook, worksheet, 'ALL');
     // Add by types
     types.forEach((t) => {
@@ -448,10 +450,45 @@ export class TablesRouteBrowseComponent implements OnInit {
       const worksheet = XLSX.utils.json_to_sheet(data, {
         header,
       });
+      this.autoSizeColumn(worksheet, header, data);
       XLSX.utils.book_append_sheet(workbook, worksheet, t);
     });
 
     XLSX.writeFile(workbook, 'Data.xlsx', { compression: true });
+  }
+
+  private autoSizeColumn(
+    sheet: XLSX.WorkSheet,
+    header: string[],
+    data: object[]
+  ) {
+    const objectMaxLength: number[] = [];
+    for (let i = 0; i < data.length; i++) {
+      for (let j = 0; j < header.length; j++) {
+        const value: number | string = (data as any)[i][header[j]] || '';
+        if (objectMaxLength.length <= j) {
+          console.log(header[j]);
+          objectMaxLength.push((header[j] || '').length);
+        }
+        if (typeof value == 'number') {
+          objectMaxLength[j] = 10;
+        } else {
+          objectMaxLength[j] =
+            objectMaxLength[j] >= value.length
+              ? objectMaxLength[j]
+              : value.length;
+        }
+      }
+    }
+    console.log(objectMaxLength);
+
+    let wscols = objectMaxLength.map((i) => {
+      return {
+        width: i + 5,
+      };
+    });
+    sheet['!cols'] = wscols;
+    sheet['!autofilter'] = { ref: 'A1:C1' };
   }
 
   onGridReady(event: GridReadyEvent) {

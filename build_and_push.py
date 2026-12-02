@@ -19,6 +19,18 @@ for i in tag_list:
 print(f"Current tag is v{next_tag_num}")
 next_tag_num += 1
 
+env = (
+    """export const environment = {
+  production: true,
+  version: 'v"""
+    + f"{next_tag_num}"
+    + """',
+};
+"""
+)
+with open("./src/ui/src/environments/environment.prod.ts", "w") as f:
+    f.write(env)
+
 subprocess.check_call("npx ng build", cwd=src / "ui", shell=True)
 subprocess.check_call(
     f"docker buildx build --platform=linux/amd64 -t stenvala/dyndev:v{next_tag_num} .",

@@ -5,6 +5,7 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { SideNavService } from '@core/services';
+import { environment } from './../../../../environments/environment';
 
 @Component({
   templateUrl: './about-route.component.html',
@@ -13,6 +14,7 @@ import { SideNavService } from '@core/services';
 })
 export class AboutRouteComponent implements OnInit {
   until = '';
+  version = environment.version;
   constructor(
     private sideNavService: SideNavService,
     private cdr: ChangeDetectorRef

@@ -9,7 +9,7 @@ def get_url() -> str:
 
 
 def get_port() -> str:
-    return os.environ.get("DYNAMO_PORT", 8000)
+    return os.environ.get("DYNAMO_PORT", 19703)
 
 
 def get_client() -> DynamoDBClient:
